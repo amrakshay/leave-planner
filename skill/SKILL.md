@@ -76,10 +76,14 @@ Fetch only what changed. Record fingerprints in `data/sync-state.json`.
    - Later messages override earlier ones (a cancellation after an approval → `cancelled`).
    - Worked-on-a-holiday swaps go in `swaps` as `{worked, off, note}`.
 4. **Holidays** (`holidays.json`). Read events from `config.calendars.holidays.id` for the year.
-   If the calendar's `updated` time equals the stored `updated`, skip. Keep all-day events whose
-   title starts with one of `company_prefixes` (kind `company`) or `optional_prefixes` (kind
-   `optional`). Match loosely: ignore case and leading spaces, and expect typos such as
-   "Holliday". Ask the user about any other all-day event. Ignore timed events (meetings).
+   If the calendar's `updated` time equals the stored `updated`, skip. A title that contains
+   one of `optional_prefixes` anywhere is kind `optional` ("Optional Holiday - Good Friday" and
+   "Good Friday - Optional Holiday" are both used); otherwise a title that starts with one of
+   `company_prefixes` is kind `company`. Match loosely: ignore case, spaces and hyphens, and
+   expect typos such as "Holliday". HR sometimes enters a holiday as a short timed event: keep
+   a timed event whose title matches, and skip other timed events (meetings). Ask the user about
+   any other all-day event. When HR emails the year's holiday-list PDF, check the calendar
+   against it and trust the PDF where they differ.
    If the calendar has nothing, fall back to the holiday-list PDF from
    `config.gmail.holiday_list_query`. Also check `<year+1>` once HR publishes it (December).
 5. **Festivals** (`festivals.json`). Once per year only. Major festivals for
